@@ -1,0 +1,20 @@
+[
+  {
+    "test": "Welch t-test",
+    "null_hypothesis": "Mean daily PM10 is the same in October-March and April-September.",
+    "p_value": 5.009070479238488e-19,
+    "interpretation": "We reject H0: mean daily PM10 is significantly higher in October-March (37.3 ug/m3) than in April-September (29.7 ug/m3)."
+  },
+  {
+    "test": "One-way ANOVA",
+    "null_hypothesis": "Mean daily PM10 is the same on all seven days of the week.",
+    "p_value": 2.6157407846293998e-08,
+    "interpretation": "We reject H0: mean daily PM10 differs on at least one day of the week (F = 7.80), although this test alone does not show which days differ."
+  },
+  {
+    "test": "Pearson correlation test",
+    "null_hypothesis": "There is no linear correlation between daily PM10 and mean daily wind speed.",
+    "p_value": 3.781480540266234e-49,
+    "interpretation": "We reject H0: there is a statistically significant negative correlation (r = -0.34), so windier days tend to have lower PM10."
+  }
+]
