@@ -1,0 +1,39 @@
+{
+  "metric": "recall",
+  "lower_is_better": false,
+  "keras_score": 0.8889,
+  "sklearn_score": 0.9167,
+  "sklearn_model": "Logistic regression",
+  "network": "Dense 16 relu -> Dropout 0.2 -> Dense 8 relu -> Dense 1 sigmoid",
+  "epochs": 100,
+  "threshold": 0.5,
+  "test_days": 361,
+  "test_smog_days": 36,
+  "keras": {
+    "accuracy": 0.6399,
+    "precision": 0.2025,
+    "recall": 0.8889,
+    "smog_days_caught": 32.0,
+    "smog_days_missed": 4.0,
+    "false_alarms": 126.0,
+    "quiet_days_correct": 199.0
+  },
+  "logistic_regression": {
+    "accuracy": 0.6427,
+    "precision": 0.2075,
+    "recall": 0.9167,
+    "smog_days_caught": 33.0,
+    "smog_days_missed": 3.0,
+    "false_alarms": 126.0,
+    "quiet_days_correct": 199.0
+  },
+  "baseline": {
+    "accuracy": 0.9003,
+    "precision": 0.0,
+    "recall": 0.0,
+    "smog_days_caught": 0.0,
+    "smog_days_missed": 36.0,
+    "false_alarms": 0.0,
+    "quiet_days_correct": 325.0
+  }
+}
