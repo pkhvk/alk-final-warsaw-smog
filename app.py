@@ -9,12 +9,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 from scipy import stats
-from sklearn.dummy import DummyClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import precision_score, recall_score
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-
+import models                           # the split, baseline and logistic regression (Wiktor)
 from tools import load_data
 
 st.set_page_config(page_title="Smog in Warsaw", page_icon="🌫️")
@@ -28,18 +23,15 @@ def get_data():
 
 
 @st.cache_resource                      # train the model ONCE
-def train_model(data, features, target):
-    train = data[data["date"].dt.year <= 2024]      # learn from 2021-2024
-    test = data[data["date"].dt.year == 2025]       # test on 2025
-    X_train, y_train = train[features], train[target]
-    model = make_pipeline(StandardScaler(), LogisticRegression(class_weight="balanced")).fit(X_train, y_train)
-    baseline = DummyClassifier(strategy="most_frequent").fit(X_train, y_train)   # "never smog"
-    return model, baseline, test[features], test[target]
+def train_model(data):
+    X_train, X_test, y_train, y_test = models.split_data(data)     # learn from 2021-2024, test on 2025
+    baseline, model = models.train_models(X_train, y_train)        # "never smog" and logistic regression
+    return model, baseline, X_test, y_test
 
 
 data = get_data()
-FEATURES = ["temperature_c", "wind_kmh", "rain_mm"]
-TARGET = "smog_day"
+FEATURES = models.FEATURES              # temperature, wind, rain - the same as in keras_part.ipynb
+TARGET = models.TARGET
 LABELS = {
     "pm10_ug_m3": "PM10 (µg/m³)",
     "temperature_c": "Temperature (°C)",
@@ -138,17 +130,22 @@ A negative r means windier days tend to have less PM10.
 
 # ---------------------------------------------------------------- 4. our model (2 min)
 st.header("4️⃣ Our model")
-model, baseline, X_test, y_test = train_model(data, FEATURES, TARGET)
+model, baseline, X_test, y_test = train_model(data)
+threshold = st.slider("Alert threshold: we raise a smog alert when the model's score is at least ...",
+                      0.05, 0.95, models.THRESHOLD, 0.05)
 rows = {}
 for name, m in [("Logistic regression", model), ("Baseline: never smog", baseline)]:
-    pred = m.predict(X_test)
+    s = models.evaluate(m, X_test, y_test, threshold)
+    alerts = s["smog_days_caught"] + s["false_alarms"]
     rows[name] = {
-        "Recall": f"{recall_score(y_test, pred):.0%}",
-        "Precision": f"{precision_score(y_test, pred):.0%}" if pred.sum() else "n/a (no alerts)",
-        "Smog days caught": f"{int(((pred == 1) & (y_test == 1)).sum())} of {int(y_test.sum())}",
-        "False alarms": int(((pred == 1) & (y_test == 0)).sum()),
+        "Recall": f"{s['recall']:.0%}",
+        "Precision": f"{s['precision']:.0%}" if alerts else "n/a (no alerts)",
+        "Smog days caught": f"{s['smog_days_caught']} of {int(y_test.sum())}",
+        "False alarms": s["false_alarms"],
     }
 st.table(pd.DataFrame(rows).T.astype(str))
+st.caption("A lower threshold means more alerts: more smog days caught (recall up) but more false alarms "
+           "(precision down). For people with asthma a missed smog day is worse than a false alarm.")
 st.markdown("""
 We trained on 2021–2024 and tested on 2025. We use logistic regression because the answer is yes or no.
 Smog days are rare, so we weight them more heavily (`class_weight="balanced"`), and we don't use accuracy:
@@ -160,13 +157,25 @@ st.subheader("Our Keras network (part I)")
 results_file = ROOT / "results" / "keras_results.json"           # made by keras_part.ipynb on our computer
 if results_file.exists():
     keras_results = json.loads(results_file.read_text())
-    metric = keras_results["metric"]
-    col1, col2 = st.columns(2)
-    col1.metric(f"Keras network: {metric}", f"{keras_results['keras_score']:.2f}")
-    col2.metric(f"{keras_results['sklearn_model']}: {metric}", f"{keras_results['sklearn_score']:.2f}")
-    st.caption(f"Network: {keras_results['network']} · {keras_results['epochs']} epochs · trained in keras_part.ipynb")
+    compare = pd.DataFrame({
+        name: {
+            "Recall": f"{keras_results[key]['recall']:.0%}",
+            "Precision": f"{keras_results[key]['precision']:.0%}",
+            "Smog days caught": f"{keras_results[key]['smog_days_caught']:.0f} of {keras_results['test_smog_days']}",
+            "False alarms": f"{keras_results[key]['false_alarms']:.0f}",
+        }
+        for name, key in [("Keras network", "keras"), ("Logistic regression", "logistic_regression")]
+    }).T
+    st.table(compare)
+    st.caption(f"Network: {keras_results['network']} · {keras_results['epochs']} epochs · "
+               f"threshold {keras_results['threshold']} · test year 2025 · trained in keras_part.ipynb, not on this website")
     st.image(str(ROOT / "results" / "keras_learning_curve.png"))
-    st.markdown("TODO: did the network beat the scikit-learn model? Is it overfitting (look at the validation line)?")
+    st.markdown("""
+The network did **not** beat the logistic regression: with only three weather inputs it catches about the same
+smog days and makes about the same number of false alarms. A more flexible model cannot find a pattern that
+three numbers do not contain. The validation loss stays flat while the training loss goes down, so more epochs
+would not help - the network starts to learn the training years by heart rather than general rules.
+""")
 else:
     st.warning("No Keras results yet: run keras_part.ipynb - it saves results/keras_results.json and the learning curve.")
 
