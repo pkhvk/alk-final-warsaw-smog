@@ -84,12 +84,8 @@ st.markdown("Daily PM10 and weather at al. Niepodległości, 2021–2025.")
 st.caption("Yevhenii, Filip and Wiktor")
 st.image(
     ROOT / "assets" / "warsaw-smog.jpg",
-    caption=(
-        "Warsaw under smog, November 2015. "
-        "[Photo by Radek Kołakowski](https://commons.wikimedia.org/wiki/File:Warszawski_smog_(22798350941).jpg) "
-        "([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/))."
-    ),
     alt="Buildings in Warsaw’s Wola district fading into smog",
+    link="https://commons.wikimedia.org/wiki/File:Warszawski_smog_(22798350941).jpg",
     width="stretch",
 )
 

@@ -56,3 +56,7 @@ Only the notebook needs TensorFlow. To rerun it, install TensorFlow in the noteb
 - Yevhenii set up the repository, wrote the README and put the website release together, including the page layout and interactive controls.
 - Filip uploaded the cleaned dataset, the data notes and `tools.py`, and added the three statistical tests.
 - Wiktor wrote the baseline, logistic regression and Keras network and first connected the models and results to the app.
+
+## Cover photo
+
+Radek Kołakowski took the cover photo, *Warszawski smog*, in November 2015. [Original photo](https://commons.wikimedia.org/wiki/File:Warszawski_smog_(22798350941).jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
