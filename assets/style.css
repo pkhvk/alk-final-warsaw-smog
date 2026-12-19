@@ -1,0 +1,90 @@
+.stMainBlockContainer {max-width: 1020px; padding: 0 5% 5rem}
+[data-testid="stHeader"] {background: transparent; height: 0}
+.sky {
+  --air: #ffae78;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(540px, 81svh, 820px);
+  background: #193843;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+.photo, .photo:after, .photo img {position: absolute; inset: 0; width: 100%; height: 100%}
+.photo {z-index: -1; overflow: hidden}
+.photo img {object-fit: cover; object-position: 56% 0%; opacity: 0; transition: opacity .16s ease-out}
+.photo img:first-child {opacity: 1}
+@media (prefers-reduced-motion: reduce) {
+  .photo img {transition: none}
+}
+.photo:after {
+  content: "";
+  background: linear-gradient(#0a223b85, #10273c91 37%, #10273c38 57%, #071b27ed 98%);
+}
+.headline {text-align: center; padding: clamp(38px, 6svh, 82px) 4vw 3rem; pointer-events: none}
+.sky .headline h1 {font: bold clamp(3.4rem, 9.6vw, 10rem)/.99 "Helvetica Neue", Arial, sans-serif; letter-spacing: -.055em; color: white; padding: 0; margin: 0}
+.sky .headline p {text-shadow: 0 1px 8px #0a223b99; font-size: clamp(18px, 2vw, 26px); line-height: 1.25; margin: 1.1rem auto; text-wrap: balance}
+.experiment {width: min(86%, 720px); display: grid; grid-template-columns: 1fr 10rem; align-items: center; gap: 1rem 4rem; padding-bottom: 2rem}
+.experiment label {font-weight: 600; font-size: 18px}
+#dust {width: 100%; margin: 0; height: 40px; accent-color: var(--air); cursor: ew-resize; appearance: none; background: linear-gradient(to right, #91e2fc 25%, #ffae78 25%) center / 100% 5px no-repeat}
+#dust::-webkit-slider-thumb {appearance: none; background: #fff; border: 5px solid var(--air); width: 25px; height: 25px; border-radius: 50%; box-shadow: 0 0 0 6px #ffffff20}
+#dust::-moz-range-thumb {border: 5px solid var(--air); background: white; border-radius: 50%; width: 16px; height: 16px}
+.scale {display: flex; justify-content: space-between; font-size: 14px; position: relative}
+.scale span:nth-child(2) {position: absolute; left: 25%}
+.reading {font-size: 19px; font-variant-numeric: tabular-nums}
+.reading strong {font-size: 64px; letter-spacing: -.06em; line-height: 1}
+#verdict {font-weight: bold; color: var(--air)}
+.stMain h2 {font: bold clamp(2rem, 5vw, 3.7rem)/1.05 "Helvetica Neue", Arial, sans-serif; letter-spacing: -.055em; padding: 2rem 0 .5rem; margin-top: 2.7rem; border-top: 2px solid #c1d3db}
+.stMain #our-question {margin-top: .25rem; border: 0}
+.stMain h3 {letter-spacing: -.035em; padding-top: 1.1rem}
+.stMain [data-testid="stMarkdownContainer"] > p {font-size: 1.1rem; line-height: 1.58; max-width: 76ch}
+.stMain [data-testid="stCaptionContainer"], .stMain [data-testid="stCaptionContainer"] p {font-size: .94rem; color: #405d69 !important}
+.stMain [data-testid="stMetricValue"] [data-testid="stMarkdownContainer"] p {line-height: 1.12;color: #086785; font-weight: 650; letter-spacing: -.05em; font-size: 2.8rem}
+.stMain [role="tab"] p {font-weight: 600; font-size: 1rem}
+.st-key-day, .st-key-outlook {background: #e5eef2; padding: 1.35rem; border-radius: 16px}
+.tally {display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem; background: #102f40; color: white; padding: clamp(1.3rem,4vw,3rem); border-radius: 18px}
+.dots {display: grid; grid-template-columns: repeat(9, 1fr); gap: 9px}
+.dots i {aspect-ratio: 1; border-radius: 50%; background: #91e2fc}
+.dots .miss {background: transparent; border: 3px solid #ffae78}
+.tally strong {font-size: clamp(2rem,4vw,3rem); letter-spacing: -.04em; color: #91e2fc}
+.tally span {color: #ffae78; font-size: 1.3rem; font-weight: bold}
+.tally div {font-size: 1.12rem}
+@media (max-width: 680px) {
+  .sky {min-height: 590px}
+  .sky .headline h1 {font-size: 18vw; text-wrap: balance}
+  .headline {padding-top: 2.5rem}
+  .experiment {grid-template-columns: 1fr; gap: .7rem}
+  .reading {grid-row: 1; display: flex; gap: .5rem; align-items: baseline}
+  .reading strong {font-size: 46px}
+  #verdict {margin-left: auto; font-size: 1rem}
+  .tally {grid-template-columns: 1fr; gap: 1rem}
+  .stMain [role="tab"] p {font-size: .87rem}
+  .stMain h2 {margin-top: 1rem; padding-top: 1.5rem}
+}
+.score-labels {display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-weight: 600}
+.score-track {position: relative; height: 14px; margin: .85rem 0; border-radius: 8px; background: #c1d3db}
+.score-track b {display: block; height: 100%; border-radius: inherit; background: #086785}
+.score-track i {position: absolute; top: -6px; height: 26px; width: 4px; background: #b13e0f; border-radius: 2px; transform: translateX(-50%)}
+.layers, .flow {background: #e5eef2; border-radius: 14px; text-align: center; padding: 1.1rem; color: #132f3b}
+.layers {display: flex; justify-content: space-evenly; align-items: center; gap: .55rem; flex-wrap: wrap}
+.layers span, .fit {color: #086785; font-weight: 650}
+.fit {margin: .6rem 0}
+.branches, .closing {display: grid; grid-template-columns: 1fr 1fr; gap: 1rem}
+.branches div {border-top: 2px solid #187594; padding-top: .7rem}
+.branches div:last-child {border-color: #c44711}
+.flow strong, .closing strong {display: block; font-size: clamp(1.6rem, 3.2vw, 2.6rem); letter-spacing: -.045em; line-height: 1.35}
+.closing {background: #102f40; border-radius: 18px; padding: clamp(1.3rem, 4vw, 2.5rem); color: white}
+.closing strong {color: #91e2fc}
+.closing div:first-child strong {color: #ffae78}
+@media (max-width: 760px) {
+  .layers {flex-direction: column; gap: .12rem}
+  .layers span {transform: rotate(90deg)}
+  .closing {grid-template-columns: 1fr}
+  .branches {font-size: .91rem; gap: .6rem}
+  .flow strong {font-size: 1.24rem}
+}

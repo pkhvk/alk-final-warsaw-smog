@@ -57,6 +57,8 @@ Only the notebook needs TensorFlow. To rerun it, install TensorFlow in the noteb
 - Filip uploaded the cleaned dataset, the data notes and `tools.py`, and added the three statistical tests.
 - Wiktor wrote the baseline, logistic regression and Keras network and first connected the models and results to the app.
 
-## Cover photo
+## Cover images
 
-Radek Kołakowski took the cover photo, *Warszawski smog*, in November 2015. [Original photo](https://commons.wikimedia.org/wiki/File:Warszawski_smog_(22798350941).jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+The PM10 slider blends six illustrations of Warsaw from [assets/skyline](assets/skyline).
+
+Radek Kołakowski took the previous cover photo, *Warszawski smog*, in November 2015. [Original photo](https://commons.wikimedia.org/wiki/File:Warszawski_smog_(22798350941).jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)

@@ -1,0 +1,40 @@
+<section id="top" class="sky">
+  <div class="photo" role="img" aria-label="Illustrated Warsaw skyline with changing smog">
+    FRAMES
+  </div>
+  <div class="headline">
+    <h1>Smog in Warsaw</h1>
+    <p>Can the weather tell us when to expect a smog day?</p>
+  </div>
+  <div class="experiment">
+    <div>
+      <label for="dust">Daily PM10</label>
+      <input type="range" id="dust" min="0" max="200" value="75">
+      <div class="scale"><span>0</span><span>50</span><span>200</span></div>
+    </div>
+    <div class="reading">
+      <strong id="amount">75</strong> µg/m³
+      <div id="verdict">Smog day</div>
+    </div>
+  </div>
+</section>
+<script>
+{
+  const dust = document.getElementById("dust");
+  const frames = document.querySelectorAll(".sky .photo img");
+  function showSmog() {
+    const level = Number(dust.value);
+    const sky = document.querySelector(".sky");
+    const position = level / dust.max * (frames.length - 1);
+    frames.forEach((frame, index) => {
+      frame.style.opacity = Math.max(0, Math.min(1, position - index + 1));
+    });
+    sky.style.setProperty("--air", level > LIMIT ? "#ffae78" : "#91e2fc");
+    document.getElementById("amount").textContent = level;
+    document.getElementById("verdict").textContent = level > LIMIT ? "Smog day" : "No smog";
+    dust.setAttribute("aria-valuetext", level + " µg/m³, " + document.getElementById("verdict").textContent);
+  }
+  dust.oninput = showSmog;
+  showSmog();
+}
+</script>
