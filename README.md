@@ -28,7 +28,9 @@ Logistic regression caught 33 of 36 smog days and Keras caught 32. Keras raised 
 
 ## Run the app locally
 
-From the repository folder on macOS or Linux, use Python 3.12.
+Use Python 3.12 and run the commands from the repository folder.
+
+### macOS or Linux
 
 ```sh
 python3.12 -m venv .venv
@@ -36,6 +38,16 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
+
+### Windows (PowerShell or Command Prompt)
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+If `python --version` reports Python 3.12, you can also create the environment with `python -m venv .venv`.
 
 Only the notebook needs TensorFlow. To rerun it, install TensorFlow in the notebook's Python environment with `python -m pip install tensorflow` and run the cells in order. The notebook saves [the network](results/keras_model.keras), [the learning curve](results/keras_learning_curve.png) and [the comparison scores](results/keras_results.json). The app reads the chart and scores without loading or training the network.
 
