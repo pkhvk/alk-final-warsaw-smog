@@ -45,14 +45,7 @@ def train_models(X_train, y_train):
 
 
 def fit_calibrator(data):
-    """Fit a sigmoid once on historical scores from earlier training windows.
-
-    In app.py, cache calibrator = models.fit_calibrator(data) alongside the models.
-    For the final balanced logistic model and one or more rows in FEATURES order:
-        margins = logistic.decision_function(forecast).reshape(-1, 1)
-        probabilities = calibrator.predict_proba(margins)[:, 1]
-    Keep using logistic.predict_proba(forecast)[:, 1] for the alert threshold.
-    """
+    """Estimate smog probability from scores on later, unseen training dates."""
     train = data.loc[data["date"].dt.year.between(2021, TEST_YEAR - 1)].sort_values("date")
     if train["date"].duplicated().any():
         raise ValueError("Calibration requires one observation per day.")

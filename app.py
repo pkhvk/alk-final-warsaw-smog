@@ -32,12 +32,7 @@ st.set_page_config(page_title="Smog in Warsaw", layout="wide")
 
 @st.cache_data  # Read and clean the data once.
 def get_data():
-    observations = pd.read_csv(
-        ROOT / "data" / "warsaw_pm10_weather_2021_2025.csv", parse_dates=["date"], index_col="date"
-    ).sort_index()
-    data = load_data()
-    observations[PM10] = data.set_index("date")[PM10]
-    return data, observations
+    return load_data(include_calendar=True)
 
 
 @st.cache_resource  # Train the models once.
@@ -210,10 +205,11 @@ with st.expander("From the original Excel file to the daily CSV"):
             columns=["A", "CG"],
         ))
     with clean_tab:
-        visible = data[["date", PM10, *models.FEATURES]].head(5).copy()
+        visible = observations.loc["2025-01-01":"2025-01-05"].reset_index()
+        visible = visible[["date", PM10, "pm10_hours", *models.FEATURES]]
         visible["date"] = visible["date"].dt.strftime("%Y-%m-%d")
         st.dataframe(
-            visible.rename(columns={"date": "Date", PM10: UNIT, **LABELS}),
+            visible.rename(columns={"date": "Date", PM10: UNIT, "pm10_hours": "PM10 hours", **LABELS}),
             hide_index=True,
         )
     st.markdown(
