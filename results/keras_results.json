@@ -10,13 +10,13 @@
   "test_days": 361,
   "test_smog_days": 36,
   "keras": {
-    "accuracy": 0.6399,
-    "precision": 0.2025,
+    "accuracy": 0.687,
+    "precision": 0.227,
     "recall": 0.8889,
     "smog_days_caught": 32.0,
     "smog_days_missed": 4.0,
-    "false_alarms": 126.0,
-    "quiet_days_correct": 199.0
+    "false_alarms": 109.0,
+    "quiet_days_correct": 216.0
   },
   "logistic_regression": {
     "accuracy": 0.6427,

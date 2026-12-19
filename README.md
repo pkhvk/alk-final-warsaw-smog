@@ -8,26 +8,39 @@ When is daily PM10 highest at one monitoring station in Warsaw? How well can tem
 
 We expect higher PM10 during the heating season (October to March), particularly on colder days with weaker wind. We expect a model using weather to catch more high-PM10 days than a baseline that predicts the most common class.
 
-## Data plan
+## How we collected the data
 
-We plan to use the GIOŚ station on al. Niepodległości (MzWarAlNiepo) for 2021–2025, subject to coverage at that station. We will select this station’s PM10 column from the GIOŚ Excel archive, match it by date to daily temperature, wind and rain from the Open-Meteo CSV, and save the combined CSV in `data/`. We need at least 700 usable days across at least two years. We will document the original file headers, the date conventions of both sources, and how many days are missing and how we handle them.
+We used hourly PM10 readings from the [GIOŚ archive](https://powietrze.gios.gov.pl/pjp/archives) for 2021–2025. We found the [Warsaw station on al. Niepodległości](https://powietrze.gios.gov.pl/pjp/current/station_details/info/530) by its code, `MzWarAlNiepo`, because its column moved between Excel files. Each timestamp marks the end of an hour, so we counted midnight as the last reading of the previous day.
 
-## Analysis plan
+We downloaded daily ERA5 weather from [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) and matched the dates in UTC+1. The [daily CSV](data/warsaw_pm10_weather_2021_2025.csv) keeps all 1,826 days. We left PM10 blank on 13 days with fewer than 18 hourly readings. [Our data notes](data/README.md) include links to the original files, the weather query and the count for each year.
 
-We will plot PM10 over time, by month and against temperature and wind. We will use a t-test to compare October–March with April–September, ANOVA to compare days of the week and correlation to examine the relationship with wind. We will use 2021–2024 for training and keep 2025 for testing. The dummy baseline, logistic regression and Keras classifier will use the same split. We will compare precision and recall. Visitors will enter tomorrow’s weather in Streamlit to see the estimated probability of PM10 exceeding 50 µg/m³. The site will also show the Keras results from our notebook.
+[tools.py](tools.py) checks the dates and measurements in the daily CSV and labels smog days. We analysed 1,813 days at this roadside station. March had the highest monthly mean across the five years. We compared the two seasons with Welch's t-test, compared weekdays with one-way ANOVA and checked the link between wind and PM10 with Pearson's correlation. The [test results](results/statistical_tests.json) give each hypothesis and p-value.
 
-## Proposed responsibilities
+## How we tested the models
 
-| Team member | Planned work |
-| --- | --- |
-| Yevhenii | Coordinate repository access, build the Streamlit site and integrate the analysis. |
-| Filip | Collect and clean the source data, document missing days and prepare the charts and statistical tests. |
-| Wiktor | Build and evaluate the baseline, logistic regression and Keras classifier. |
+We trained on 1,452 days in 2021–2024 and tested on 361 days in 2025. This let us test all four seasons on later dates. We used daily mean temperature, mean wind speed and total rainfall. The test used historical weather, so it leaves out errors in tomorrow's forecast.
 
-We will review each other’s work, commit our own changes and present the website together.
+In [models.py](models.py), the baseline always predicts the most common class, no smog. We scaled the weather inputs using the training data and gave rare smog days more weight in logistic regression. In [the Keras notebook](keras_part.ipynb), we trained a dense neural network on the same split with a sigmoid output and binary cross-entropy loss. We kept the last 291 training days for validation and fitted the network on the first 1,161.
 
-## Sources
+We checked what share of smog days we caught (recall) and how often our alerts were right (precision). The [app](app.py) uses logistic regression for the forecast. It shows an estimated chance of smog and a separate alert score out of 100. To estimate the chance, we checked predictions against actual outcomes in five blocks of training dates. For each block we fitted the model on earlier days only. We use the weighted score to trigger alerts. Moving the alert threshold changes when we issue a warning. We still label a day as smoggy only when measured PM10 exceeds 50 µg/m³.
 
-- [GIOŚ measurement archive](https://powietrze.gios.gov.pl/pjp/archives)
-- [GIOŚ station information](https://powietrze.gios.gov.pl/pjp/current/station_details/info/530)
-- [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api)
+Logistic regression caught 33 of 36 smog days and Keras caught 32. Keras raised 109 false alarms and logistic regression raised 126. We chose logistic regression for the live forecast because recall was our main measure. [Test scores](results/keras_results.json)
+
+## Run the app locally
+
+From the repository folder on macOS or Linux, use Python 3.12.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Only the notebook needs TensorFlow. To rerun it, install TensorFlow in the notebook's Python environment with `python -m pip install tensorflow` and run the cells in order. The notebook saves [the network](results/keras_model.keras), [the learning curve](results/keras_learning_curve.png) and [the comparison scores](results/keras_results.json). The app reads the chart and scores without loading or training the network.
+
+## Who did what
+
+- Yevhenii set up the repository, wrote the README and put the website release together, including the page layout and interactive controls.
+- Filip uploaded the cleaned dataset, the data notes and `tools.py`, and added the three statistical tests.
+- Wiktor wrote the baseline, logistic regression and Keras network and first connected the models and results to the app.

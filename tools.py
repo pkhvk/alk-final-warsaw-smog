@@ -1,11 +1,8 @@
-"""tools.py - your data and your helper functions (TEMPLATE for the final project).
+"""Validate the joined daily measurements and prepare the model's target."""
 
-Replace the example below with YOUR data. Keep the function name load_data(): app.py uses it.
-"""
-import pandas as pd
 from pathlib import Path
-from sklearn.datasets import load_diabetes
 
+import pandas as pd
 
 
 def load_data():
